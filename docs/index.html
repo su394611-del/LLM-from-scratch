@@ -28,6 +28,7 @@
 
 <link rel="stylesheet" href="ai-lab-home-navigation.css">
 <!-- ailab:head:start --><script defer src="/assets/vue-3.5.13.global.prod.js"></script><link rel="stylesheet" href="/assets/ailab-chrome.css?v=20261223-p16"><script src="/assets/ailab-chrome.js?v=20261223-p16" defer></script><script defer src="/assets/privacy.js?v=20261124-consent2"></script><link rel="alternate" type="application/rss+xml" title="Sudhanshu Shukla’s AI Lab" href="https://su394611-del.github.io/feed.xml"><!-- ailab:head:end -->
+<link rel="stylesheet" href="/assets/diagrams/diagrams.css?v=20261230-1">
 </head>
 <body>
 <a class="skip-link" href="#overview">Skip to content</a>
@@ -46,7 +47,133 @@
 <article class="feature-card"><span class="card-number">06</span><h3>Padding-aware pooling</h3><p>Masked mean pooling excludes padding tokens before the linear classification head.</p></article>
 <article class="feature-card"><span class="card-number">07</span><h3>Training and checkpoints</h3><p>AdamW, cross-entropy, gradient clipping, a fixed seed and best-validation-accuracy checkpoint selection.</p></article>
 <article class="feature-card"><span class="card-number">08</span><h3>Evaluation and visualization</h3><p>Held-out test evaluation after checkpoint reload; optional model-diagram export using torchview and Graphviz.</p></article></div><div class="note-box"><strong>What “from scratch” means here:</strong> The encoder blocks and classification head are custom-trained. For the real Yelp experiments, the tokenizer and 384-dimensional frozen input embeddings are obtained from <a href="https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2" target="_blank" rel="noopener noreferrer"><u>all-MiniLM-L6-v2</u></a>. This is a bidirectional <strong>sentiment classifier, not a GPT-style generative LLM</strong>.</div></section>
-<section class="section container" id="architecture"><div class="section-intro"><p class="kicker">SYSTEM ARCHITECTURE</p><h2>From text to prediction.</h2><p>Follow the flow of a review through tokenization, frozen wordpiece embeddings, the custom encoder and a binary classification head. The drawing reflects the structure described in the Python source.</p></div><div class="architecture"><div class="flow-card"><div class="flow-head"><span>END-TO-END MODEL PIPELINE</span><span>01 → 05</span></div><div class="pipeline"><div class="pipe-node"><strong>Review</strong><small>Text input</small></div><div class="pipe-node"><strong>Tokenize</strong><small>IDs + mask</small></div><div class="pipe-node"><strong>Embedding</strong><small>Frozen / synthetic</small></div><div class="pipe-node"><strong>Position</strong><small>Sinusoidal</small></div><div class="pipe-node"><strong>Encoder × N</strong><small>Attention + FFN</small></div></div><div class="encoder-visual"><div class="encoder-header"><span>REPEATED ENCODER BLOCK</span><span>PRE-LAYERNORM</span></div><div class="encoder-steps"><span>LayerNorm → Q/K/V</span><span>Attention → residual</span><span>LayerNorm → GELU FFN</span><span>Residual add</span></div></div><div class="flow-output"><span>Final LayerNorm</span><span>→ Masked mean pooling</span><span>→ 2-class logits</span></div></div><aside class="side-card"><h3>Why each stage matters</h3><p>The encoder forms contextual token representations while ignoring padded positions in attention and pooling.</p><ul class="mini-list"><li><span class="checkmark">✓</span><span><strong>Attention:</strong> learns token-to-token relevance through projected queries, keys and values.</span></li><li><span class="checkmark">✓</span><span><strong>Residual paths:</strong> retain prior representations while adding information from attention and feed-forward layers.</span></li><li><span class="checkmark">✓</span><span><strong>Pooling:</strong> aggregates non-padding token states into one review vector.</span></li><li><span class="checkmark">✓</span><span><strong>Classification:</strong> maps the vector to negative and positive logits.</span></li></ul></aside></div></section>
+<section class="section container" id="architecture"><div class="section-intro"><p class="kicker">SYSTEM ARCHITECTURE</p><h2>From text to prediction.</h2><p>Follow the flow of a review through tokenization, frozen wordpiece embeddings, the custom encoder and a binary classification head. The drawing reflects the structure described in the Python source.</p></div><div class="architecture"><div class="flow-card"><div class="flow-head"><span>END-TO-END MODEL PIPELINE</span><span>01 → 05</span></div><div class="pipeline"><div class="pipe-node"><strong>Review</strong><small>Text input</small></div><div class="pipe-node"><strong>Tokenize</strong><small>IDs + mask</small></div><div class="pipe-node"><strong>Embedding</strong><small>Frozen / synthetic</small></div><div class="pipe-node"><strong>Position</strong><small>Sinusoidal</small></div><div class="pipe-node"><strong>Encoder × N</strong><small>Attention + FFN</small></div></div><div class="encoder-visual"><div class="encoder-header"><span>REPEATED ENCODER BLOCK</span><span>PRE-LAYERNORM</span></div><div class="encoder-steps"><span>LayerNorm → Q/K/V</span><span>Attention → residual</span><span>LayerNorm → GELU FFN</span><span>Residual add</span></div></div><div class="flow-output"><span>Final LayerNorm</span><span>→ Masked mean pooling</span><span>→ 2-class logits</span></div></div><aside class="side-card"><h3>Why each stage matters</h3><p>The encoder forms contextual token representations while ignoring padded positions in attention and pooling.</p><ul class="mini-list"><li><span class="checkmark">✓</span><span><strong>Attention:</strong> learns token-to-token relevance through projected queries, keys and values.</span></li><li><span class="checkmark">✓</span><span><strong>Residual paths:</strong> retain prior representations while adding information from attention and feed-forward layers.</span></li><li><span class="checkmark">✓</span><span><strong>Pooling:</strong> aggregates non-padding token states into one review vector.</span></li><li><span class="checkmark">✓</span><span><strong>Classification:</strong> maps the vector to negative and positive logits.</span></li></ul></aside></div>
+<!-- diagrams:start · from the project wiki, by su394611-del.github.io/tools/diagrams/build.py -->
+<div class="dia-set" v-pre>
+<h3 class="dia-heading">Interactive diagrams</h3>
+<p class="dia-lead">Zoom in, drag around, or select a box to see what it connects to. More in the <a href="https://github.com/su394611-del/LLM-from-scratch/wiki" target="_blank" rel="noopener noreferrer">project wiki</a>.</p>
+<div class="dia-tabs" role="tablist" aria-label="Diagrams" hidden><button type="button" role="tab" id="dia-tab-1" aria-controls="dia-panel-1">Model pipeline</button><button type="button" role="tab" id="dia-tab-2" aria-controls="dia-panel-2">Attention</button><button type="button" role="tab" id="dia-tab-3" aria-controls="dia-panel-3">Classes</button><button type="button" role="tab" id="dia-tab-4" aria-controls="dia-panel-4">Training loop</button></div>
+<div class="dia-panel" id="dia-panel-1" role="tabpanel" aria-labelledby="dia-tab-1">
+<p class="dia-cap">From review text to two class scores, with one encoder layer opened up.</p>
+<div class="dia" tabindex="0" role="region" aria-label="Diagram: Model pipeline"><pre class="mermaid" data-label="Model pipeline diagram" data-w="2268" data-h="1276">
+flowchart TD
+    Text[&quot;Input review text&quot;] --&gt; Tokenizer[&quot;Tokenizer&quot;]
+    Tokenizer --&gt; IDs[&quot;Token IDs and attention mask: B x S&quot;]
+    IDs --&gt; Frozen[&quot;Frozen embedding lookup on CPU: B x S x D&quot;]
+    Frozen --&gt; Scale[&quot;Multiply by sqrt(D)&quot;]
+    Scale --&gt; Pos[&quot;Sinusoidal positional encoding + dropout&quot;]
+    Pos --&gt; Stack[&quot;Pre-LN Transformer encoder layer x N&quot;]
+    Stack --&gt; Norm[&quot;Final LayerNorm&quot;]
+    Norm --&gt; Pool[&quot;Mask-aware mean pool across S: B x D&quot;]
+    IDs -.-&gt;|&quot;attention mask&quot;| Pool
+    Pool --&gt; Head[&quot;Linear classification head: B x 2&quot;]
+    Head --&gt; Logits[&quot;Logits: negative / positive&quot;]
+    subgraph EncoderDetail[&quot;Each encoder layer&quot;]
+        LN1[&quot;LayerNorm&quot;] --&gt; Attn[&quot;Multi-head self-attention&quot;]
+        Attn --&gt; Add1[&quot;Residual connection + dropout&quot;]
+        Add1 --&gt; LN2[&quot;LayerNorm&quot;]
+        LN2 --&gt; FFN[&quot;Linear -&gt; GELU -&gt; Dropout -&gt; Linear&quot;]
+        FFN --&gt; Add2[&quot;Residual connection + dropout&quot;]
+    end
+    Stack -.-&gt; EncoderDetail
+</pre></div>
+</div>
+<div class="dia-panel" id="dia-panel-2" role="tabpanel" aria-labelledby="dia-tab-2">
+<p class="dia-cap">Multi-head self-attention, with the manual and built-in PyTorch paths.</p>
+<div class="dia" tabindex="0" role="region" aria-label="Diagram: Attention"><pre class="mermaid" data-label="Attention diagram" data-w="858" data-h="1176">
+flowchart TD
+    X[&quot;Encoder activations X: B x S x D&quot;] --&gt; Q[&quot;Linear Q projection&quot;]
+    X --&gt; K[&quot;Linear K projection&quot;]
+    X --&gt; V[&quot;Linear V projection&quot;]
+    Q --&gt; QH[&quot;Split heads: B x H x S x Dh&quot;]
+    K --&gt; KH[&quot;Split heads: B x H x S x Dh&quot;]
+    V --&gt; VH[&quot;Split heads: B x H x S x Dh&quot;]
+    QH --&gt; Choice{&quot;--sdpa enabled?&quot;}
+    KH --&gt; Choice
+    VH --&gt; Choice
+    Choice --&gt;|No| Matmul[&quot;Scores = Q x K^T / sqrt(Dh)&quot;]
+    Matmul --&gt; Mask[&quot;Mask padded keys&quot;]
+    Mask --&gt; Soft[&quot;Softmax + dropout&quot;]
+    Soft --&gt; Weighted[&quot;Attention weights x V&quot;]
+    Choice --&gt;|Yes| SDPA[&quot;PyTorch scaled_dot_product_attention; non-causal&quot;]
+    SDPA --&gt; Concat[&quot;Merge heads: B x S x D&quot;]
+    Weighted --&gt; Concat
+    Concat --&gt; Out[&quot;Output projection&quot;]
+</pre></div>
+</div>
+<div class="dia-panel" id="dia-panel-3" role="tabpanel" aria-labelledby="dia-tab-3">
+<p class="dia-cap">The Python classes and how they are composed.</p>
+<div class="dia" tabindex="0" role="region" aria-label="Diagram: Classes"><pre class="mermaid" data-label="Classes diagram" data-w="691" data-h="1251">
+classDiagram
+    direction TB
+    class YelpTextDataset {
+      +texts: list
+      +labels: list
+      +__len__() int
+      +__getitem__(idx) tuple
+    }
+    class SmokeTokenizer {
+      +vocab: dict
+      +__call__(texts, padding, truncation, max_length, return_tensors) dict
+    }
+    class SinusoidalPositionalEncoding {
+      +pe: Tensor
+      +forward(x) Tensor
+    }
+    class MultiHeadSelfAttention {
+      +d_model: int
+      +n_heads: int
+      +head_dim: int
+      +use_sdpa: bool
+      +forward(x, pad_mask) Tensor
+    }
+    class TransformerEncoderLayer {
+      +ln1: LayerNorm
+      +attn: MultiHeadSelfAttention
+      +ln2: LayerNorm
+      +ffn: Sequential
+      +forward(x, pad_mask) Tensor
+    }
+    class TransformerClassifier {
+      +pos_enc: SinusoidalPositionalEncoding
+      +layers: ModuleList
+      +ln_f: LayerNorm
+      +head: Linear
+      +forward(x_emb, attention_mask, pad_mask) Tensor
+    }
+    TransformerClassifier *-- SinusoidalPositionalEncoding : pos_enc
+    TransformerClassifier *-- &quot;N&quot; TransformerEncoderLayer : layers
+    TransformerEncoderLayer *-- MultiHeadSelfAttention : attn
+    YelpTextDataset ..&gt; TransformerClassifier : training batches
+    SmokeTokenizer ..&gt; YelpTextDataset : synthetic mode
+</pre></div>
+</div>
+<div class="dia-panel" id="dia-panel-4" role="tabpanel" aria-labelledby="dia-tab-4">
+<p class="dia-cap">Training, validation, checkpointing and the final test run.</p>
+<div class="dia" tabindex="0" role="region" aria-label="Diagram: Training loop"><pre class="mermaid" data-label="Training loop diagram" data-w="468" data-h="2051">
+flowchart TD
+    Start([&quot;CLI selects mode and config&quot;]) --&gt; Source[&quot;Load synthetic or Yelp samples&quot;]
+    Source --&gt; Data[&quot;Build train / validation / test DataLoaders&quot;]
+    Data --&gt; Init[&quot;Initialize custom TransformerClassifier&quot;]
+    Init --&gt; Optim[&quot;Initialize AdamW optimizer&quot;]
+    Optim --&gt; Epoch[&quot;Train epoch&quot;]
+    Epoch --&gt; Loss[&quot;Cross-entropy loss + backward&quot;]
+    Loss --&gt; Clip[&quot;Clip gradient norm to 1.0&quot;]
+    Clip --&gt; Step[&quot;Optimizer step over batches&quot;]
+    Step --&gt; Val[&quot;Evaluate validation split&quot;]
+    Val --&gt; Improve{&quot;Validation accuracy improved?&quot;}
+    Improve --&gt;|Yes| Save[&quot;Save best_transformer_static_emb.pt&quot;]
+    Improve --&gt;|No| Next{&quot;More epochs?&quot;}
+    Save --&gt; Next
+    Next --&gt;|Yes| Epoch
+    Next --&gt;|No| Reload[&quot;Reload best checkpoint (weights_only=True)&quot;]
+    Reload --&gt; Test[&quot;Evaluate held-out test split once&quot;]
+    Test --&gt; Done([&quot;Print final metrics&quot;])
+</pre></div>
+</div>
+</div>
+<!-- diagrams:end -->
+</section>
 <section class="section container" id="training"><div class="section-intro"><p class="kicker">THREE EXECUTION MODES</p><h2>Start small. Scale the experiment.</h2><p>All modes share the same custom encoder; dataset loading and training configurations differ. The real-data modes download Yelp Polarity data and MiniLM resources unless already cached.</p></div><div class="modes"><article class="mode-card"><div class="mode-top"><span class="mode-id">MODE 01</span><span class="mode-tag">OFFLINE / CPU</span></div><h3>Smoke test</h3><p>Synthetic Yelp-style review samples, a tiny tokenizer and random frozen embeddings. Exercises the complete training, checkpoint reload and evaluation path without a model download.</p><div class="mode-details"><div>Training<strong>64</strong></div><div>Validation<strong>8</strong></div><div>Test<strong>8</strong></div><div>Epochs<strong>2</strong></div></div></article><article class="mode-card"><div class="mode-top"><span class="mode-id">MODE 02</span><span class="mode-tag">YELP / SUBSET</span></div><h3>Yelp small run</h3><p>Uses the Yelp Polarity dataset, a pretrained MiniLM tokenizer and frozen input embeddings. Enables the attention implementation and training configuration to be studied on real reviews.</p><div class="mode-details"><div>Requested train<strong>1,000</strong></div><div>Validation<strong>200</strong></div><div>Test<strong>200</strong></div><div>Optimized path<strong>--sdpa</strong></div></div></article><article class="mode-card"><div class="mode-top"><span class="mode-id">MODE 03</span><span class="mode-tag">YELP / LARGER</span></div><h3>Extended Yelp run</h3><p>A larger requested dataset and longer training preset. GPU acceleration is optional when PyTorch detects CUDA; memory and runtime depend on hardware and review filtering.</p><div class="mode-details"><div>Requested train<strong>50,000</strong></div><div>Validation<strong>5,000</strong></div><div>Test<strong>10,000</strong></div><div>Epochs<strong>5</strong></div></div></article></div><p class="hero-fineprint">Real-data sample counts are requested values: length filtering can reduce the number of eligible examples. The smoke test is a correctness exercise, not a benchmark for Yelp accuracy.</p></section>
 <section class="section container" id="quickstart"><div class="section-intro"><p class="kicker">RUN IT LOCALLY</p><h2>Clone, install, train.</h2><p>Use the commands below from Windows PowerShell. The script also runs in compatible Linux and macOS environments. For a first test, choose the offline smoke mode.</p></div><div class="code-stack"><div class="code-panel" data-code="install"><div class="code-head"><div><span class="code-prompt">TERMINAL /</span> <strong>Install dependencies</strong><span class="code-sub">Python 3.12 · Windows PowerShell</span></div><button class="copy-btn" type="button" data-copy="install" aria-label="Copy Install dependencies command"><span aria-hidden="true">⧉</span> Copy</button></div><pre tabindex="0"><code>git clone https://github.com/su394611-del/LLM-from-scratch.git
 cd LLM-from-scratch
@@ -72,5 +199,7 @@ python transformer_from_scratch.py --smoke-test --visualize</code></pre></div></
 <script src="page-behavior.js"></script>
 <script src="contact-frame.js"></script>
 
+<script defer src="/assets/diagrams/view.js?v=20261230-1"></script>
+<script defer src="/assets/diagrams/diagrams.js?v=20261230-1"></script>
 </body>
 </html>
