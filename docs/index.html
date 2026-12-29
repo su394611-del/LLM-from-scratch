@@ -51,7 +51,7 @@
 <!-- diagrams:start · from the project wiki, by su394611-del.github.io/tools/diagrams/build.py -->
 <div class="dia-set" v-pre>
 <h3 class="dia-heading">Interactive diagrams</h3>
-<p class="dia-lead">Zoom in, drag around, or select a box to see what it connects to. More in the <a href="https://github.com/su394611-del/LLM-from-scratch/wiki" target="_blank" rel="noopener noreferrer">project wiki</a>.</p>
+<p class="dia-lead">Zoom in, drag around, or select a box to see what it connects to. For more, see the <a href="/LLM-from-scratch/design/">system diagram</a>, <a href="/LLM-from-scratch/design/flow/">flow diagrams</a>, <a href="/LLM-from-scratch/design/hld/">high-level design</a>, <a href="/LLM-from-scratch/design/lld/">low-level design</a> and <a href="https://github.com/su394611-del/LLM-from-scratch/wiki" target="_blank" rel="noopener noreferrer">project wiki</a>.</p>
 <div class="dia-tabs" role="tablist" aria-label="Diagrams" hidden><button type="button" role="tab" id="dia-tab-1" aria-controls="dia-panel-1">Model pipeline</button><button type="button" role="tab" id="dia-tab-2" aria-controls="dia-panel-2">Attention</button><button type="button" role="tab" id="dia-tab-3" aria-controls="dia-panel-3">Classes</button><button type="button" role="tab" id="dia-tab-4" aria-controls="dia-panel-4">Training loop</button></div>
 <div class="dia-panel" id="dia-panel-1" role="tabpanel" aria-labelledby="dia-tab-1">
 <p class="dia-cap">From review text to two class scores, with one encoder layer opened up.</p>
@@ -109,12 +109,12 @@ classDiagram
     class YelpTextDataset {
       +texts: list
       +labels: list
-      +__len__() int
-      +__getitem__(idx) tuple
+      +\_\_len\_\_() int
+      +\_\_getitem\_\_(idx) tuple
     }
     class SmokeTokenizer {
       +vocab: dict
-      +__call__(texts, padding, truncation, max_length, return_tensors) dict
+      +\_\_call\_\_(texts, padding, truncation, max_length, return_tensors) dict
     }
     class SinusoidalPositionalEncoding {
       +pe: Tensor
